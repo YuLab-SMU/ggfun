@@ -1,22 +1,3 @@
-
-##' @importFrom grid polygonGrob
-##' @importFrom grid gpar
-
-triangleGrob <- function(fill="red",col=NULL,slash="up",alpha=NULL, vp=NULL, name=NULL,...) {
-  if(slash=="up"){
-    x = c(0,0,1)
-    y = c(0,1,1)
-  } else if(slash=="down"){
-    x = c(0,1,1)
-    y = c(1,1,0)
-  }
-  polygonGrob(x,y, name=name, vp=vp,
-              gp =gpar(fill=fill,
-                       col=col,
-                       alpha=alpha))
-}
-
-
 ##' ggplot2 layer of triangle
 ##'
 ##'
@@ -27,7 +8,7 @@ triangleGrob <- function(fill="red",col=NULL,slash="up",alpha=NULL, vp=NULL, nam
 ##' @return ggplot2 layer
 ##' @importFrom ggplot2 layer
 ##' @export
-##' @examples 
+##' @examples
 ##' library(ggplot2)
 ##' ggplot(mtcars, aes(mpg, disp)) + geom_triangle()
 ##' @author Shipeng Guo
@@ -42,35 +23,46 @@ geom_triangle <- function(mapping = NULL, data = NULL, ...) {
   )
 }
 
-##' @importFrom grid viewport
 ##' @importFrom ggplot2 ggproto
 ##' @importFrom ggplot2 Geom
 ##' @importFrom ggplot2 draw_key_blank
 ##' @importFrom ggplot2 aes
 GeomTriangle <- ggproto("GeomTriangle", Geom,
-                        draw_panel = function(data, panel_params, coord,slash="up") {
-                          data <- coord$transform(data, panel_params)
-                          data$size <- data$size/100
-                          
-                          grobs <- lapply(1:nrow(data), function(i) {
-                            vp <- viewport(x=data$x[i], y=data$y[i],
-                                           width=data$size[i], height=data$size[i],
-                                           angle = data$angle[i],
-                                           just = c("center", "center"),
-                                           default.units = "native")
-                            triangleGrob(vp=vp, 
-                                         name=i,
-                                         fill = data$fill[i],
-                                         col = data$colour[i],
-                                         alpha = data$alpha[i],
-                                         slash=slash)
-                          })
-                          class(grobs) <- "gList"
-                          ggplot2:::ggname("geom_triangle",gTree(children = grobs))
-                        },
-                        
-                        default_aes = aes(colour = NA,fill="red", size = 9, linetype = 1,
-                                          alpha = 1,angle=0,slash="up"),
-                        required_aes = c("x", "y"),
-                        draw_key = draw_key_blank
+  draw_panel = function(data, panel_params, coord, slash = "up") {
+    slash <- match.arg(slash, c("up", "down"))
+    coords <- coord$transform(data, panel_params)
+    if (nrow(coords) == 0) {
+      return(grid::nullGrob())
+    }
+
+    xy <- if (slash == "up") {
+      rbind(c(-.5, -.5), c(-.5, .5), c(.5, .5))
+    } else {
+      rbind(c(-.5, .5), c(.5, .5), c(.5, -.5))
+    }
+
+    n <- nrow(coords)
+    id <- rep(seq_len(n), each = 3)
+    theta <- coords$angle[id] * pi / 180
+    s <- coords$size[id] / 100
+    px <- rep(xy[, 1], n)
+    py <- rep(xy[, 2], n)
+
+    grob <- grid::polygonGrob(
+      x = grid::unit(coords$x[id], "npc") +
+          grid::unit(s * (px * cos(theta) - py * sin(theta)), "snpc"),
+      y = grid::unit(coords$y[id], "npc") +
+          grid::unit(s * (px * sin(theta) + py * cos(theta)), "snpc"),
+      id = id,
+      gp = grid::gpar(fill = coords$fill, col = coords$colour,
+                      alpha = coords$alpha),
+      default.units = "native"
+    )
+    ggplot2:::ggname("geom_triangle", grob)
+  },
+
+  default_aes = aes(colour = NA, fill = "red", size = 9, linetype = 1,
+                    alpha = 1, angle = 0, slash = "up"),
+  required_aes = c("x", "y"),
+  draw_key = draw_key_blank
 )

@@ -1,131 +1,84 @@
+# ggfun 0.2.3
+
+* New `geom_batman()` draws the Batman logo as a scatter glyph. Map `fill`, `colour`, `size` and `angle` to throw a barrage of batarangs at your plot.
+* `geom_triangle()` keeps its shape in panels of any aspect ratio. Two layers with `slash = "up"` and `slash = "down"` can split each heatmap cell into two data channels.
+
 # ggfun 0.2.2
 
-+ add `geom_bezier()` and `GeomBezier` for drawing grouped cubic Bezier paths;
-  this provides the low-level edge layer used by `ggtangle` to reproduce
-  ggraph-compatible circular network arcs (2026-10-05, Mon)
-+ remove `volplot()` and `geom_volpoint()`: volcano plotting now lives in the
-  `ivolcano` package (2026-10-06, Tue)
-+ `set_font()` is now implemented on top of the `ggplot2` theme system instead of
-  editing text grobs: the requested values go into `theme(text=)`, and — because
-  layer text does not follow the plot theme — into the layer parameters of text
-  geoms such as `geom_text()` and `ggtree::geom_tiplab()`. Theme elements that
-  already carry their own values, which would otherwise block the inheritance
-  from `theme(text=)`, are updated as well, while aesthetics already mapped with
-  `aes()` are left alone so that their legend is not dropped. It returns the
-  modified plot rather than drawing a gtable as a side effect, so the result can
-  still be extended with `+`; elements sized with `rel()` keep their relative
-  size, `size` is in points like `element_text(size=)`, and the font family is
-  left untouched unless `family` is supplied. Note that rendered sizes differ
-  from previous versions, which multiplied `size` by `.pt`, and that
-  `set_font(p, color = "red")` no longer overwrites every serif label
-  (2026-10-06, Tue)
-+ fix `%<+%` silently returning an empty data frame when the plot data has no
-  `node` column; the join result is now only reordered by `node` when that column
-  is actually present (2026-10-06, Tue)
+* New `geom_bezier()` draws smooth cubic Bezier curves; `ggtangle` uses it for circular network edges.
+* `volplot()` and `geom_volpoint()` have been removed. Use `ivolcano` for volcano plots.
+* `set_font()` now works through the ggplot2 theme and also restyles layer text such as `geom_text()` and `ggtree::geom_tiplab()`. It returns the plot, so you can keep adding layers, and `size` is now in points.
+* `%<+%` no longer drops data when the plot has no `node` column.
 
 # ggfun 0.2.1
 
-+ improve performance of `geom_segment_c()` and `set_font()`; `geom_segment_c()` now supports `nsplit` to control segment expansion (2026-07-02, Thu)
-+ fix `geom_segment_c()` for vertical and reversed segments and remove deprecated `aes_string()` usage (2026-07-01, Wed)
-+ fix `element_blinds()` grob construction when `id.lengths` is not supplied (2026-07-01, Wed)
-+ improve `%<+%` error message when annotation data is missing and add unit tests (2026-07-01, Wed)
-+ update get_aes_var to support the quote of complex expressions (#17,2026-07-01, Wed)
-+ `geom_hist()` and `stat_hist()` to produce histogram as `hist()` (2025-07-16, Wed)
+* `geom_segment_c()` is faster, handles vertical and reversed segments, and gains `nsplit` to control how many pieces a segment is split into.
+* New `geom_hist()` and `stat_hist()` for histograms drawn the way `hist()` draws them.
+* `get_aes_var()` understands rlang's `.data[[var]]` and `.data$var`.
+* `element_blinds()` no longer fails when `id.lengths` is missing, and `%<+%` gives a clearer error when annotation data is missing.
 
 # ggfun 0.2.0
 
-+ implement `geom_xspline()` via `grid::xsplineGrob()` (2025-07-12, Sat)
+* New `geom_xspline()` for smooth spline lines.
 
 # ggfun 0.1.9
 
-+ S3 method consistency with ggplot2 (v=4.0.0) (2025-06-21, Sat, #15, #16)
-+ import `ggplot2::facet_grid()` (2025-03-17, Mon)
+* Compatible with ggplot2 4.0.0; `facet_grid()` is re-exported.
 
 # ggfun 0.1.8
 
-+ `get_aes_var()` compatible with rlang syntax, `.data[[var]]` and `.data$var` (2024-12-03, Tue)
+* `get_aes_var()` supports quoted complex expressions.
 
 # ggfun 0.1.7
 
-+ `td_filter()`, `td_mutate()` and `td_unnest()` from the 'ggtree' package (2024-10-24, Thu)
-+ `%<+%` method for 'ggtangle' object (2024-10-24, Thu)
+* `td_filter()`, `td_mutate()` and `td_unnest()` moved in from `ggtree`.
+* `%<+%` works with `ggtangle` objects.
 
 # ggfun 0.1.6
 
-+ `%<+%` method for 'ggflow' object (2024-08-28, Wed)
-+ `geom_scatter_rect()` to draw retangle boxes as scatter points (2024-08-28, Wed)
+* New `geom_scatter_rect()` for rectangle markers.
+* `%<+%` works with `ggflow` objects.
 
 # ggfun 0.1.5
 
-+ implement the `%<+%` operator as a S3 method (2024-05-26, Sun)
-    - mv the `%<+%` operator from 'ggtree' as the `%<+%.ggtree` method
-    - implement `%<+%.ggsc` method for `ggsc` object.
+* `%<+%` is now an S3 operator, with methods for `ggtree` and `ggsc` objects.
 
 # ggfun 0.1.4
 
-+ deprecate `keybox()` as it is not compatible with ggplot2 v3.5.0 and we have better solution by using `element_roundrect()` (2024-01-18, Thu)
-+ `theme_noaxis()` to remove both x and y axes (2023-12-22, Fri)
+* `keybox()` is deprecated; use `element_roundrect()` instead.
+* New `theme_noaxis()` hides both axes.
 
 # ggfun 0.1.3
 
-+ `set_point_legend_shape()` to override point shape legend (2023-09-15, Fri)
-+ `get_plot_data()` to extract data from a 'gg' plot (2023-09-12, Tue)
+* New `set_point_legend_shape()` to change the shape in a point legend.
+* New `get_plot_data()` to extract the data from a ggplot.
 
 # ggfun 0.1.2
 
-+ add R version dependency in DESCRIPTION (2023-08-04, Fri)
-+ `get_legend()` function to extract legend of a plot (2023-07-10, Mon)
+* New `get_legend()` to extract a plot's legend.
 
 # ggfun 0.1.1
 
-+ mv `theme_no_margin()` from the 'aplot' package (2023-06-24, Sat)
-+ mv `theme_fp()` from the 'ggbreak' package (2023-06-24, Sat)
-+ be compatible with R 4.1 (2023-06-21, Wed, #10)
+* `theme_no_margin()` and `theme_fp()` moved in from `aplot` and `ggbreak`.
 
 # ggfun 0.1.0
 
-+ remove `theme_stamp()` and implement a better version `theme_blinds()` which internally use `element_blinds()` to draw the strip background (2023-06-20, Tue, #9)
-+ `geom_cake()`, `geom_triangle()` and `geom_segment_c()` functions from 'GuangchuangYu/gglayer' (2023-02-10, Fri)
-+ `volplot()` function to visualize volcano plot for DEGs (2022-11-29, Tue)
-+ `geom_volpoint()` for volcano plot (2022-11-28, Mon)
+* `theme_blinds()` replaces `theme_stamp()`.
+* `geom_cake()`, `geom_triangle()` and `geom_segment_c()` moved in from `gglayer`.
+* New `volplot()` and `geom_volpoint()` for volcano plots (removed in 0.2.2).
 
-# ggfun 0.0.9
+# ggfun 0.0.5 – 0.0.9
 
-+ `theme_noxaxis()` (2022-11-21, Mon)
+* New themes: `theme_noxaxis()`, `theme_transparent()`, `theme_nothing()`.
+* `identify.gg()`, `ggrange()`, `xrange()` and `yrange()` moved in from `ggtree` and `aplot`.
+* Compatible with ggplot2 3.4.0.
 
-# ggfun 0.0.8
+# ggfun 0.0.2 – 0.0.4
 
-+ compatible with ggplot2 v3.4.0 (2022-11-07, Mon)
-
-# ggfun 0.0.7
-
-+ add `theme_stamp` (2022-08-31, Wed, #6) (remove since v=0.1.0, use `theme_blinds` instead)
-
-# ggfun 0.0.6
-
-+ mv `identify.gg()` from 'ggtree' (2022-04-01, Fri)
-+ mv `ggrange()`, `xrange()` and `yrange()` from 'aplot'
-
-# ggfun 0.0.5
-
-+ mv `theme_transparent()` and `theme_nothing()` from the ggimage package (2022-01-20, Thu)
-
-# ggfun 0.0.4
-
-+ mv `ggbreak2ggplot`, `is.ggbreak` and `is.ggtree` from the aplot package (2021-09-16, Thu)
-+ `facet_set`: a better implementation of manually setting facet label, which combines `add_facet`, `ggtree::facet_labeller`  and more (2021-09-15, Wed)
-+ `add_facet` to add facet label to a ggplot object (2021-09-03, Fri)
-
-# ggfun 0.0.3
-
-+ `element_roundrect` to add round rect background to ggplot legend. Now we can use `theme()` to enable this effect (2021-08-10)
-
-# ggfun 0.0.2
-
-+ mv `gglegend` and `set_font` functions from `yyplot` package (2021-06-30)
-+ mv `get_aes_var` from `rvcheck` package
+* New `element_roundrect()` for rounded legend backgrounds.
+* `facet_set()` for custom facet labels; `ggbreak2ggplot()`, `is.ggbreak()` and `is.ggtree()` moved in from `aplot`.
+* `gglegend()` and `set_font()` moved in from `yyplot`; `get_aes_var()` from `rvcheck`.
 
 # ggfun 0.0.1
 
-+ `keybox` to add round rect background to ggplot legend (2021-06-29)
-
+* `keybox()` adds a rounded background to ggplot legends.

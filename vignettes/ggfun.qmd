@@ -183,8 +183,8 @@ ggplot(df_segments) +
 
 ### Shape-like point layers
 
-`geom_scatter_rect()`, `geom_triangle()`, and `geom_cake()` are convenient when a
-plot needs custom glyph-like markers.
+`geom_scatter_rect()`, `geom_triangle()`, `geom_cake()`, and `geom_batman()` are
+convenient when a plot needs custom glyph-like markers.
 
 ```{r}
 #| label: geom-scatter-rect
@@ -212,6 +212,25 @@ df_glyph <- data.frame(
 ggplot(df_glyph, aes(x, y)) +
   geom_triangle(aes(angle = angle), fill = "tomato", size = 16, alpha = 0.8) +
   geom_cake(aes(y = y + 0.45, size = cake_size), colour.cake = "pink") +
+  coord_equal(xlim = c(0.5, 4.5), ylim = c(0.5, 3.2)) +
+  theme_noaxis()
+```
+
+`geom_batman()` traces the six curves of the Batman equation into one closed
+polygon, so the outline and the fill can be set independently, and each glyph
+can be sized and rotated. The logo keeps its aspect ratio in any panel shape:
+
+```{r}
+#| label: geom-batman
+df_bat <- data.frame(
+  x = 1:4,
+  y = c(1, 2, 1.4, 2.4),
+  angle = c(0, 45, 90, 135),
+  colour = c("grey20", "tomato", "steelblue", "orange")
+)
+
+ggplot(df_bat, aes(x, y)) +
+  geom_batman(aes(angle = angle, fill = colour), size = 32, colour = "grey20") +
   coord_equal(xlim = c(0.5, 4.5), ylim = c(0.5, 3.2)) +
   theme_noaxis()
 ```
