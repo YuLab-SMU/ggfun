@@ -1,3 +1,7 @@
+# ggfun 0.2.3.001
+
+* New `coord_spiral()` draws a series on a multi-revolution Archimedean spiral. `theta` chooses the aesthetic wound onto the angle (`"x"` by default, as in `coord_polar()`), `turns` and `pitch` set the revolutions and the radial distance between whorls, ranges come from the panel scales, and `distance()` makes straight-edge geoms follow the curve.
+
 # ggfun 0.2.3
 
 * New `geom_batman()` draws the Batman logo as a scatter glyph. Map `fill`, `colour`, `size` and `angle` to throw a barrage of batarangs at your plot.
