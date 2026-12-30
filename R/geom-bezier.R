@@ -53,28 +53,39 @@ GeomBezier <- ggplot2::ggproto("GeomBezier", ggplot2::Geom,
     ),
     draw_panel = function(data, panel_params, coord, n = 100) {
         coords <- coord$transform(data, panel_params)
-        groups <- split(coords, coords$group)
-        grobs <- lapply(groups, function(d) {
-            if (nrow(d) != 4) {
-                stop("geom_bezier() requires exactly four control points per group.")
-            }
-            t <- seq(0, 1, length.out = n)
-            b0 <- (1 - t)^3
-            b1 <- 3 * (1 - t)^2 * t
-            b2 <- 3 * (1 - t) * t^2
-            b3 <- t^3
-            x <- b0 * d$x[1] + b1 * d$x[2] + b2 * d$x[3] + b3 * d$x[4]
-            y <- b0 * d$y[1] + b1 * d$y[2] + b2 * d$y[3] + b3 * d$y[4]
-            grid::polylineGrob(
-                x, y, default.units = "native",
-                gp = grid::gpar(
-                    col = scales::alpha(d$colour[1], d$alpha[1]),
-                    lwd = d$linewidth[1] * ggplot2::.pt,
-                    lty = d$linetype[1]
-                )
+        if (is.null(coords) || nrow(coords) == 0L) {
+            return(grid::nullGrob())
+        }
+        n <- max(2L, as.integer(n[1L]))
+        grp <- coords$group
+        ord <- order(grp)
+        coords <- coords[ord, , drop = FALSE]
+        rle_g <- rle(coords$group)
+        if (any(rle_g$lengths != 4L)) {
+            stop("geom_bezier() requires exactly four control points per group.")
+        }
+        n_grp <- length(rle_g$lengths)
+        t <- seq(0, 1, length.out = n)
+        basis <- rbind((1 - t)^3, 3 * (1 - t)^2 * t, 3 * (1 - t) * t^2, t^3)
+
+        x_mat <- matrix(coords$x, nrow = 4L, ncol = n_grp)
+        y_mat <- matrix(coords$y, nrow = 4L, ncol = n_grp)
+        x_pts <- as.vector(crossprod(basis, x_mat))
+        y_pts <- as.vector(crossprod(basis, y_mat))
+
+        first_idx <- seq.int(1L, by = 4L, length.out = n_grp)
+        grob <- grid::polylineGrob(
+            x = x_pts,
+            y = y_pts,
+            id.lengths = rep.int(n, n_grp),
+            default.units = "native",
+            gp = grid::gpar(
+                col = scales::alpha(coords$colour[first_idx], coords$alpha[first_idx]),
+                lwd = coords$linewidth[first_idx] * ggplot2::.pt,
+                lty = coords$linetype[first_idx]
             )
-        })
-        ggplot2:::ggname("geom_bezier", do.call(grid::grobTree, grobs))
+        )
+        ggname("geom_bezier", grob)
     },
     draw_key = ggplot2::draw_key_path
 )

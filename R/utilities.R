@@ -121,25 +121,66 @@ get_aes_var <- function(mapping, var) {
 
 #check_labeller <- utils::getFromNamespace("check_labeller", "ggplot2")
 
-extract_strip_label <- function(facet, plot, labeller=NULL){
-    layout <- facet$compute_layout(list(plot$data),
-                                   c(plot$facet$params,
-                                     list(.possible_columns=names(plot$data)),
-                                     plot_env = plot$plot_env
-                                   )
-              )
-    label_df <- layout[names(c(plot$facet$params$facet,
-                               plot$facet$params$cols,
-                               plot$facet$params$rows))]
-    if (is.null(labeller)){
-        labels <- lapply(plot$facet$params$labeller(label_df), cbind)
-    }else{
-        labels <- lapply(labeller(label_df), cbind)
+extract_strip_label <- function(facet, plot, labeller = NULL){
+    data_list <- c(
+        list(plot$data),
+        lapply(plot$layers, function(ly) {
+            d <- ly$data
+            if (is.function(d) && is.data.frame(plot$data)) {
+                d <- tryCatch(d(plot$data), error = function(e) NULL)
+            }
+            d
+        })
+    )
+    valid_df <- Filter(is.data.frame, data_list)
+    if (length(valid_df) == 0L) {
+        valid_df <- list(data.frame())
     }
+    all_cols <- unique(unlist(lapply(valid_df, names), use.names = FALSE))
+
+    layout <- facet$compute_layout(
+        valid_df,
+        c(plot$facet$params,
+          list(.possible_columns = all_cols),
+          plot_env = plot$plot_env
+        )
+    )
+    fvars <- unique(names(c(
+        plot$facet$params[["facets"]],
+        plot$facet$params[["facet"]],
+        plot$facet$params[["cols"]],
+        plot$facet$params[["rows"]]
+    )))
+    fvars <- intersect(fvars[nzchar(fvars)], names(layout))
+    label_df <- layout[fvars]
+    active_labeller <- if (is.null(labeller)) {
+        ggplot2::as_labeller(plot$facet$params$labeller)
+    } else {
+        ggplot2::as_labeller(labeller)
+    }
+    raw_labels <- active_labeller(label_df)
+    labels <- lapply(raw_labels, cbind)
     labels <- do.call("cbind", labels)
-    labels <- unique(as.vector(labels))
+    labels <- unique(as.character(as.vector(labels)))
     names(labels) <- labels
     return(labels)
+}
+
+ggname <- function(prefix, grob) {
+    grob$name <- grid::grobName(grob, prefix)
+    grob
+}
+
+copy_ggproto_obj <- function(x) {
+    if (!is.environment(x)) {
+        return(x)
+    }
+    out <- new.env(parent = parent.env(x))
+    for (nm in ls(x, all.names = TRUE)) {
+        assign(nm, get(nm, envir = x, inherits = FALSE), envir = out)
+    }
+    attributes(out) <- attributes(x)
+    out
 }
 
 

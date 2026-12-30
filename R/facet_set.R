@@ -7,12 +7,14 @@
 ##' @return a ggplot with facet label
 ##' @export
 facet_set <- function(label, side="t", angle = NULL){
-    side <-  match.arg(side, c('top', 'right'))
+    side_explicit <- !missing(side)
+    side <- match.arg(side, c('top', 'right'))
 
     structure(list(
         label = label,
         side  = side,
-        angle = angle
+        angle = angle,
+        side_explicit = side_explicit
         ),
         class = "facet_set"
     )

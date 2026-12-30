@@ -84,6 +84,9 @@ GeomXspline <- ggplot2::ggproto("GeomXspline", ggplot2::GeomLine,
   draw_panel = function(data, panel_params, coord, shape = 0, open = TRUE, rep_ends = TRUE) {
     # Transform the data
     coords <- coord$transform(data, panel_params)
+    if (is.null(coords) || nrow(coords) == 0L) {
+      return(grid::nullGrob())
+    }
     
     # If no grouping, treat as one group
     if (is.null(coords$group)) {
@@ -93,21 +96,13 @@ GeomXspline <- ggplot2::ggproto("GeomXspline", ggplot2::GeomLine,
     # Split data by group
     groups <- split(coords, coords$group)
     
-    # Recycle shape parameter within each group
-    if (length(shape) == 1) {
-      shape <- rep(shape, max(sapply(groups, nrow)))
-    }
-    
     # Create one grob per group
     grobs <- lapply(groups, function(group_data) {
-      if (nrow(group_data) < 2) return(grid::nullGrob())
+      n_pts <- nrow(group_data)
+      if (n_pts < 2L) return(grid::nullGrob())
       
       # Recycle shape for this group
-      group_shape <- if (length(shape) == 1) {
-        rep(shape, nrow(group_data))
-      } else {
-        shape[1:nrow(group_data)]
-      }
+      group_shape <- rep(shape, length.out = n_pts)
       
       grid::xsplineGrob(
         x = group_data$x,
@@ -117,16 +112,16 @@ GeomXspline <- ggplot2::ggproto("GeomXspline", ggplot2::GeomLine,
         repEnds = rep_ends,
         default.units = "native",
         gp = grid::gpar(
-          col = scales::alpha(group_data$colour, group_data$alpha)[1],
-          fill = scales::alpha(group_data$fill, group_data$alpha)[1],
-          lwd = group_data$linewidth[1] * .pt,
-          lty = group_data$linetype[1]
+          col = scales::alpha(group_data$colour[1L], group_data$alpha[1L]),
+          fill = scales::alpha(group_data$fill[1L], group_data$alpha[1L]),
+          lwd = group_data$linewidth[1L] * .pt,
+          lty = group_data$linetype[1L]
         )
       )
     })
     
     # Combine all grobs
-    ggplot2:::ggname("geom_xspline", do.call(grid::grobTree, grobs))
+    ggname("geom_xspline", do.call(grid::grobTree, grobs))
   },
   
   draw_key = draw_key_path
