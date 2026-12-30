@@ -58,7 +58,7 @@ GeomTriangle <- ggproto("GeomTriangle", Geom,
                       alpha = coords$alpha),
       default.units = "native"
     )
-    ggplot2:::ggname("geom_triangle", grob)
+    ggname("geom_triangle", grob)
   },
 
   default_aes = aes(colour = NA, fill = "red", size = 9, linetype = 1,

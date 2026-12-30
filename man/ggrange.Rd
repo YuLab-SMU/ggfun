@@ -6,14 +6,14 @@
 \alias{ggrange}
 \title{plot range of a ggplot object}
 \usage{
-yrange(gg, type = "limit", region = "panel")
+yrange(gg, type = "limit", region = "panel", panel = NULL)
 
-xrange(gg, type = "limit", region = "panel")
+xrange(gg, type = "limit", region = "panel", panel = NULL)
 
-ggrange(gg, var, type = "limit", region = "panel")
+ggrange(gg, var, type = "limit", region = "panel", panel = NULL)
 }
 \arguments{
-\item{gg}{a ggplot object}
+\item{gg}{a ggplot object (or a built \code{ggplot_built} object)}
 
 \item{type}{one of 'limit' or 'range', if 'region == "plot"',
 to extract plot limit or plot data range}
@@ -21,6 +21,10 @@ to extract plot limit or plot data range}
 \item{region}{one of 'panel' or 'plot' to indicate extracting range
 based on the plot panel (scale expand will be counted) or
 plot data (scale expand will not be counted)}
+
+\item{panel}{optional integer vector selecting specific panel indices;
+\code{NULL} (the default) aggregates across all panels so free-scale
+facets are not truncated to panel 1.}
 
 \item{var}{either 'x' or 'y'}
 }

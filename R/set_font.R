@@ -52,13 +52,14 @@ set_font <- function(p, family=NULL, fontface=NULL, size=NULL, color=NULL) {
     ## An element that carries its own values, in the plot theme or in the theme
     ## currently in effect, wins over the inherited theme(text=); those get the
     ## same treatment explicitly. Sizes given as rel() stay relative.
-    current <- modifyList(theme_get(), p$theme)
+    current <- ggplot2::complete_theme(p$theme)
     sweep <- list()
     for (nm in names(current)) {
         el <- current[[nm]]
         if (identical(nm, "text") || !inherits(el, "element_text")) next
         vals <- theme_el
-        if (!is.null(size) && (is.null(el$size) || inherits(el$size, "rel"))) {
+        el_size <- .el_prop(el, "size")
+        if (!is.null(size) && (is.null(el_size) || inherits(el_size, "rel"))) {
             vals$size <- NULL
         }
         vals <- vals[!vapply(vals, is.null, logical(1))]
@@ -68,6 +69,8 @@ set_font <- function(p, family=NULL, fontface=NULL, size=NULL, color=NULL) {
 
     # text drawn by a layer (geom_text, geom_label, geom_tiplab, ...) does not
     # follow the plot theme, and its size is in millimetres rather than points.
+    # Clone each modified LayerInstance (ggproto environment) so the caller's
+    # input plot object is never mutated in-place.
     layer_par <- Filter(function(x) !is.null(x),
                         list(family = family, fontface = fontface, colour = color,
                              size = if (is.null(size)) NULL else size / .pt))
@@ -76,7 +79,10 @@ set_font <- function(p, family=NULL, fontface=NULL, size=NULL, color=NULL) {
         if ("family" %in% names(l$geom$default_aes)) {
             skip <- c(mapped_aes(l$mapping), plot_mapped)
             par <- layer_par[!names(layer_par) %in% skip]
-            l$aes_params <- modifyList(l$aes_params, par)
+            if (length(par) > 0L) {
+                l <- copy_ggproto_obj(l)
+                l$aes_params <- modifyList(l$aes_params, par)
+            }
         }
         l
     })

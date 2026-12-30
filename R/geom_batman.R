@@ -112,7 +112,7 @@ GeomBatman <- ggproto("GeomBatman", Geom,
             ),
             default.units = "native"
         )
-        ggplot2:::ggname("geom_batman", grob)
+        ggname("geom_batman", grob)
     },
     draw_key = draw_key_blank
 )

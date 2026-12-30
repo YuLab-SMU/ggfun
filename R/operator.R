@@ -68,13 +68,14 @@
     if ("node" %in% colnames(d2)) {
         cn <- colnames(d2)
         ii <- which(cn %in% c("node", cn[!cn %in% colnames(d1)]))
-        d2 <- d2[, ii]
-        dd <- dplyr::left_join(d1, d2, by="node")
+        d2 <- d2[, ii, drop = FALSE]
+        d2 <- d2[!is.na(d2$node), , drop = FALSE]
+        dd <- dplyr::left_join(d1, d2, by = "node")
     } else {
         dd <- merge_1st_with_label(d1, d2)
     }
     if ("node" %in% colnames(d1) && "node" %in% colnames(dd)) {
-        dd <- dd[match(d1$node, dd$node), ,drop=FALSE]
+        dd <- dd[match(d1$node, dd$node), , drop = FALSE]
     }
     return(dd)
 }
@@ -85,9 +86,10 @@ attach_merge_1st_with_label <- function(p, data) {
 }
 
 merge_1st_with_label <- function(d1, d2) {
-    d2[,1] <- as.character(unlist(d2[,1])) ## `unlist` to work with tbl_df
+    d2[, 1] <- as.character(unlist(d2[, 1])) ## `unlist` to work with tbl_df
     d2 <- dplyr::rename(d2, label = 1) ## rename first column name to 'label'
-    dd <- dplyr::left_join(d1, d2, by="label")    
+    d2 <- d2[!is.na(d2$label), , drop = FALSE]
+    dd <- dplyr::left_join(d1, d2, by = "label")
     return(dd)
 }
 

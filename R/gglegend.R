@@ -23,26 +23,61 @@
 gglegend <- function(mapping, data, geom, p = NULL) {
     if (is.null(p)) p <- ggplot2::last_plot()
 
-    xvar <- get_aes_var(p$mapping, 'x')
-    yvar <- get_aes_var(p$mapping, 'y')
+    ref_data <- p$data
+    ref_mapping <- p$mapping
+    if (!is.data.frame(ref_data) || nrow(ref_data) == 0L ||
+        is.null(ref_mapping$x) || is.null(ref_mapping$y)) {
+        for (ly in p$layers) {
+            cand_df <- if (is.data.frame(ly$data) && nrow(ly$data) > 0L) ly$data else if (is.data.frame(p$data)) p$data else NULL
+            cand_map <- if (is.null(ly$mapping)) p$mapping else modifyList(p$mapping, ly$mapping)
+            if (!is.null(cand_df) && nrow(cand_df) > 0L &&
+                !is.null(cand_map$x) && !is.null(cand_map$y)) {
+                ref_data <- cand_df
+                ref_mapping <- cand_map
+                break
+            }
+        }
+    }
 
+    n_out <- nrow(data)
+    if (is.data.frame(ref_data) && nrow(ref_data) > 0L &&
+        !is.null(ref_mapping$x) && !is.null(ref_mapping$y)) {
+        idx <- rep(seq_len(nrow(ref_data)), length.out = n_out)
+        xvar <- get_aes_var(ref_mapping, "x")
+        yvar <- get_aes_var(ref_mapping, "y")
+        if (xvar %in% names(ref_data) && yvar %in% names(ref_data)) {
+            xy_df <- ref_data[idx, unique(c(xvar, yvar)), drop = FALSE]
+            xy_map <- ref_mapping[c("x", "y")]
+        } else {
+            xv <- rlang::eval_tidy(ref_mapping$x, ref_data)[idx]
+            yv <- rlang::eval_tidy(ref_mapping$y, ref_data)[idx]
+            xy_df <- data.frame(.gglegend_x = xv, .gglegend_y = yv)
+            xy_map <- ggplot2::aes(x = .data[[".gglegend_x"]], y = .data[[".gglegend_y"]])
+        }
+        keep_cols <- setdiff(names(xy_df), names(data))
+        dd <- if (length(keep_cols) > 0L) cbind(data, xy_df[, keep_cols, drop = FALSE]) else data
+    } else {
+        dd <- cbind(data, data.frame(.gglegend_x = rep(0, n_out), .gglegend_y = rep(0, n_out)))
+        xy_map <- ggplot2::aes(x = .data[[".gglegend_x"]], y = .data[[".gglegend_y"]])
+    }
 
-    dd <- cbind(data, p$data[1:nrow(data), c(xvar, yvar)])
     m <- names(mapping[1])
-
     var <- data[[m]]
-    names(var) <- data[[get_aes_var(mapping,m)]]
+    key_vals <- as.character(data[[get_aes_var(mapping, m)]])
+    keep_u <- !is.na(key_vals) & !duplicated(key_vals)
+    var <- var[keep_u]
+    names(var) <- key_vals[keep_u]
 
-    a <- list(var,  alpha = 1)
+    a <- list(var, alpha = 1)
     names(a)[1] <- m
-    leg <- guide_legend(override.aes=a)
+    leg <- guide_legend(override.aes = a)
     gleg <- list(1)
     names(gleg) <- m
     gleg[[1]] <- leg
     gleg <- do.call(guides, gleg)
 
-    mapping <- modifyList(mapping, p$mapping[c('x', 'y')])
-    p + geom(mapping, dd, alpha=0)  + gleg
+    mapping <- modifyList(mapping, xy_map)
+    p + geom(mapping = mapping, data = dd, alpha = 0, inherit.aes = FALSE) + gleg
 }
 
 

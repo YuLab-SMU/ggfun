@@ -4,13 +4,19 @@
 \alias{get_legend}
 \title{get_legend}
 \usage{
-get_legend(plot)
+get_legend(plot, position = NULL)
 }
 \arguments{
 \item{plot}{a gg or gtable object}
+
+\item{position}{optional character specifying which guide box to extract
+when multiple legend positions are present (e.g., \code{"right"},
+\code{"bottom"}, \code{"left"}, \code{"top"}, \code{"inside"}).
+\code{NULL} returns the single active guide box, or a named list of
+active guide boxes if multiple positions are populated.}
 }
 \value{
-a 'gtable' object of the legend
+a 'gtable' object of the legend (or \code{NULL} if the plot draws no legend)
 }
 \description{
 extract legend from a plot

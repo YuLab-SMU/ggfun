@@ -27,14 +27,27 @@ identify.gg <- function(x = last_plot(), col = "auto", ...) {
     ## y <- tree_view$data$y
 
     plot <- x
+    built <- ggplot2::ggplot_build(plot)
 
-    xvar <- get_aes_var(plot$mapping, 'x')
-    yvar <- get_aes_var(plot$mapping, 'y')
-    x <- plot$data[[xvar]]
-    y <- plot$data[[yvar]]
+    dat <- plot$data
+    mapping <- plot$mapping
+    if ((inherits(dat, "waiver") || length(dat) == 0L) && length(plot$layers) > 0L) {
+        for (ly in plot$layers) {
+            if (!inherits(ly$data, "waiver") && is.data.frame(ly$data) && nrow(ly$data) > 0L) {
+                dat <- ly$data
+                mapping <- if (is.null(ly$mapping)) mapping else modifyList(mapping, ly$mapping)
+                break
+            }
+        }
+    }
 
-    xlim <- rep(xrange(plot), times = 2)
-    ylim <- rep(yrange(plot), each = 2)
+    xvar <- get_aes_var(mapping, 'x')
+    yvar <- get_aes_var(mapping, 'y')
+    x <- dat[[xvar]]
+    y <- dat[[yvar]]
+
+    xlim <- rep(xrange(built), times = 2)
+    ylim <- rep(yrange(built), each = 2)
 
     pushViewport(dataViewport(xlim, ylim))
     loc <- as.numeric(grid.locator('in'))
@@ -43,7 +56,7 @@ identify.gg <- function(x = last_plot(), col = "auto", ...) {
     yy <- as.numeric(convertY( unit(y,'native'), 'in' ))
 
     idx <- which.min( (xx-loc[1])^2 + (yy-loc[2])^2 )
-    res <- plot$data[idx,]
+    res <- dat[idx, , drop = FALSE]
     if (col == "auto" && inherits(plot, 'ggtree')) {
         col <- 'node'
     }

@@ -11,6 +11,8 @@ S3method(ggplot_add,scatter_rect)
 S3method(ggplot_add,segmentC)
 S3method(identify,gg)
 S3method(left_join,ggsc)
+S3method(merge_element,element_blinds)
+S3method(merge_element,element_roundrect)
 export("%<+%")
 export(GeomBatman)
 export(GeomBezier)
@@ -70,6 +72,7 @@ importFrom(ggplot2,
   Stat,
   aes,
   aes_,
+  after_stat,
   draw_key_blank,
   draw_key_path,
   element_blank,
@@ -88,10 +91,12 @@ importFrom(ggplot2,
   last_plot,
   layer,
   margin,
+  merge_element,
   rel,
   theme,
   theme_get,
-  theme_void
+  theme_void,
+  vars
 )
 importFrom(graphics,
   hist,
